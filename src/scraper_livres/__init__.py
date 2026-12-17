@@ -1,0 +1,2 @@
+"""Scraper du catalogue books.toscrape.com."""
+__version__ = "1.0.0"
