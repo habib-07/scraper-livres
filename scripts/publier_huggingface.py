@@ -54,8 +54,10 @@ Catalogue complet du site [books.toscrape.com](https://books.toscrape.com), un s
 **conçu pour l'entraînement au web scraping** (livres et prix fictifs), collecté par
 le scraper du projet.
 
-- **Code du scraper** : [Space du projet]({SPACE})
+- **Code du scraper** : https://github.com/habib-07/scraper-livres
 - **Dashboard** : {SPACE}
+- **Collecte** : automatique chaque lundi (GitHub Actions) ; les mêmes fichiers sont
+  aussi dans le dossier `data/` du dépôt GitHub
 
 {statut}
 
