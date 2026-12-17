@@ -96,7 +96,8 @@ tableaux = resume(f)
 gauche, droite = st.columns(2)
 with gauche:
     st.subheader("Livres par catégorie")
-    st.bar_chart(tableaux["par_categorie"]["nb_livres"].head(15), horizontal=True)
+    top = tableaux["par_categorie"]["nb_livres"].head(15).reset_index()
+    st.bar_chart(top, x="categorie", y="nb_livres", horizontal=True, sort="-nb_livres")
 with droite:
     st.subheader("Prix moyen selon la note")
     st.bar_chart(tableaux["par_note"]["mean"])
