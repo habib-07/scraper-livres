@@ -6,6 +6,7 @@
 | 🗂️ **Données (Hugging Face)** | [KPHabib/catalogue-livres-toscrape](https://huggingface.co/datasets/KPHabib/catalogue-livres-toscrape) |
 | 📁 **Données (ce dépôt)** | produites par le scraper : `make scrape` écrit `data/livres.csv` et `data/livres.db` |
 
+![CI](https://github.com/habib-07/scraper-livres/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![SQLite](https://img.shields.io/badge/stockage-SQLite-lightgrey)
 
