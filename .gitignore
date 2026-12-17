@@ -10,3 +10,4 @@ models/
 *.db
 .env
 hub/
+!data/livres.db
