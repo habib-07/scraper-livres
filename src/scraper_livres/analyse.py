@@ -8,8 +8,6 @@ import argparse
 
 import pandas as pd
 
-from .stockage import Base
-
 
 def resume(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     par_categorie = (df.groupby("categorie")
@@ -30,6 +28,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="data/livres.db")
     args = parser.parse_args()
+    from .stockage import Base  # SQLite n'est utile qu'en ligne de commande
     df = Base(args.base).vers_dataframe()
     if df.empty:
         raise SystemExit("Base vide : lancez d'abord le scraper.")

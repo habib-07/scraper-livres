@@ -27,8 +27,11 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 95
+line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
 ignore = ["E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"app.py" = ["E402"]

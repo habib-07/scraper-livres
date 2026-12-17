@@ -1,6 +1,11 @@
 # 🕷️ Scraper de catalogue de livres
 
-![CI](https://github.com/OWNER/scraper-livres/actions/workflows/ci.yml/badge.svg)
+| | |
+|---|---|
+| 🚀 **Dashboard en ligne** | [https://huggingface.co/spaces/KPHabib/scraper-livres](https://huggingface.co/spaces/KPHabib/scraper-livres) |
+| 🗂️ **Données (Hugging Face)** | [KPHabib/catalogue-livres-toscrape](https://huggingface.co/datasets/KPHabib/catalogue-livres-toscrape) |
+| 📁 **Données (ce dépôt)** | produites par le scraper : `make scrape` écrit `data/livres.csv` et `data/livres.db` |
+
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![SQLite](https://img.shields.io/badge/stockage-SQLite-lightgrey)
 
@@ -32,6 +37,9 @@ src/scraper_livres/
 ├── stockage.py  # SQLite : livres + historique des prix
 ├── scraper.py   # orchestration et ligne de commande
 └── analyse.py   # statistiques par catégorie, note, bonnes affaires
+app.py           # dashboard Streamlit (local ou dans le navigateur)
+index.html       # lance app.py dans le navigateur avec stlite (Hugging Face)
+scripts/         # collecte complète + publication du catalogue sur Hugging Face
 tests/fixtures/  # pages HTML de référence pour les tests
 ```
 
@@ -52,6 +60,17 @@ python -m scraper_livres.analyse
 
 Options utiles : `--max-pages`, `--workers`, `--delai` (secondes entre deux requêtes).
 
+Publier le catalogue sur Hugging Face (le dashboard en ligne le lit automatiquement) :
+
+```bash
+pip install huggingface_hub && hf auth login
+python scripts/publier_huggingface.py
+```
+
+> Le dashboard tourne dans le navigateur : il ne peut pas scraper lui-même un autre
+> site (règles CORS des navigateurs). La collecte se fait en local, le dashboard
+> affiche le résultat publié.
+
 ## Exemple de requêtes SQL
 
 ```sql
@@ -69,7 +88,6 @@ FROM livres GROUP BY categorie HAVING n >= 10 ORDER BY note_moy DESC;
 
 - Planifier une collecte quotidienne (cron ou GitHub Actions) pour suivre les prix.
 - Version asynchrone avec `httpx` + `asyncio`.
-- Tableau de bord Streamlit sur la base SQLite.
 
 ## Éthique
 
