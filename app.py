@@ -20,12 +20,19 @@ from scraper_livres.analyse import resume
 from scraper_livres.parseur import parser_fiche
 
 DATASET = "KPHabib/catalogue-livres-toscrape"
-URL_CSV = os.getenv("URL_CSV",
-                    f"https://huggingface.co/datasets/{DATASET}/resolve/main/livres.csv")
+DEPOT_GITHUB = "habib-07/scraper-livres"
+# Le catalogue est collecté chaque semaine par GitHub Actions (data/livres.csv du dépôt)
+# et, si un jeton est configuré, publié aussi sur Hugging Face.
+SOURCES = [os.getenv("URL_CSV")] if os.getenv("URL_CSV") else [
+    f"https://huggingface.co/datasets/{DATASET}/resolve/main/livres.csv",
+    f"https://raw.githubusercontent.com/{DEPOT_GITHUB}/main/data/livres.csv",
+]
 
 st.set_page_config(page_title="Catalogue de livres", page_icon="🕷️", layout="wide")
 st.title("🕷️ Catalogue books.toscrape.com")
-st.caption(f"Collecté par le scraper du projet · [jeu de données](https://huggingface.co/datasets/{DATASET})")
+st.caption("Collecté chaque semaine par le scraper du projet (GitHub Actions) · "
+           f"[code et données](https://github.com/{DEPOT_GITHUB}) · "
+           f"[Hugging Face](https://huggingface.co/datasets/{DATASET})")
 
 
 def telecharger_texte(url: str) -> str:
@@ -39,20 +46,23 @@ def telecharger_texte(url: str) -> str:
 
 @st.cache_data(show_spinner="Chargement du catalogue…")
 def charger() -> pd.DataFrame | None:
-    try:
-        df = pd.read_csv(io.StringIO(telecharger_texte(URL_CSV)))
-    except Exception:
-        return None
     # Une page d'erreur (404…) peut être lue comme un CSV : on vérifie les colonnes.
     colonnes = {"upc", "titre", "categorie", "prix_ttc", "note", "stock", "url"}
-    return df if colonnes <= set(df.columns) else None
+    for url in SOURCES:
+        try:
+            df = pd.read_csv(io.StringIO(telecharger_texte(url)))
+        except Exception:
+            continue
+        if colonnes <= set(df.columns):
+            return df
+    return None
 
 
 df = charger()
 
 if df is None or df.empty:
-    st.warning("Le catalogue n'est pas encore publié sur Hugging Face. Lancez la collecte : "
-               "`python scripts/publier_huggingface.py` (environ 5 minutes).")
+    st.warning("Le catalogue n'est pas encore disponible : la collecte automatique "
+               "(GitHub Actions, environ 5 minutes) est peut-être en cours.")
     st.subheader("Démonstration du parseur sur des pages de test")
     fixtures = RACINE / "tests" / "fixtures"
     livres = [parser_fiche((fixtures / f).read_text(encoding="utf-8"), f).to_dict()

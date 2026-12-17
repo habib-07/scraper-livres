@@ -1,0 +1,70 @@
+name: Collecte du catalogue
+
+# Scrape books.toscrape.com sur les serveurs de GitHub et enregistre le résultat
+# dans data/ (livres.csv + livres.db avec l'historique des prix).
+# Si le secret HF_TOKEN est défini, publie aussi le catalogue sur Hugging Face.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/collecte.yml"]
+  schedule:
+    - cron: "17 6 * * 1"   # chaque lundi à 6 h 17 UTC : suivi des prix dans le temps
+  workflow_dispatch:        # bouton « Run workflow » dans l'onglet Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collecte
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installation
+        run: pip install -e . huggingface_hub
+      - name: Collecte (~5 minutes)
+        run: python -m scraper_livres.scraper --base data/livres.db --csv data/livres.csv
+      - name: Contrôle
+        run: |
+          python - <<'EOF'
+          import pandas as pd
+          df = pd.read_csv("data/livres.csv")
+          print(f"{len(df)} livres, {df['categorie'].nunique()} catégories")
+          assert len(df) >= 900, "Collecte incomplète"
+          EOF
+      - name: Enregistrement dans le dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/livres.csv data/livres.db
+          git diff --cached --quiet || git commit -m "Collecte du catalogue ($(date -u +%F))"
+          git push
+      - name: Publication sur Hugging Face (si HF_TOKEN est défini)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        if: env.HF_TOKEN != ''
+        run: |
+          python - <<'EOF'
+          import shutil
+          from pathlib import Path
+          import pandas as pd
+          from huggingface_hub import HfApi
+          import importlib.util
+          spec = importlib.util.spec_from_file_location("pub", "scripts/publier_huggingface.py")
+          pub = importlib.util.module_from_spec(spec); spec.loader.exec_module(pub)
+          hub = Path("hub"); hub.mkdir(exist_ok=True)
+          shutil.copy("data/livres.csv", hub / "livres.csv")
+          shutil.copy("data/livres.db", hub / "livres.db")
+          n = len(pd.read_csv(hub / "livres.csv"))
+          (hub / "README.md").write_text(pub.carte(n), encoding="utf-8")
+          HfApi().upload_folder(folder_path=hub, repo_id=pub.DEPOT, repo_type="dataset",
+                                commit_message=f"Collecte de {n} livres (GitHub Actions)")
+          EOF

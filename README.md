@@ -4,7 +4,7 @@
 |---|---|
 | 🚀 **Dashboard en ligne** | [https://huggingface.co/spaces/KPHabib/scraper-livres](https://huggingface.co/spaces/KPHabib/scraper-livres) |
 | 🗂️ **Données (Hugging Face)** | [KPHabib/catalogue-livres-toscrape](https://huggingface.co/datasets/KPHabib/catalogue-livres-toscrape) |
-| 📁 **Données (ce dépôt)** | produites par le scraper : `make scrape` écrit `data/livres.csv` et `data/livres.db` |
+| 📁 **Données (ce dépôt)** | `data/livres.csv` et `data/livres.db`, mis à jour chaque lundi par GitHub Actions |
 
 ![CI](https://github.com/habib-07/scraper-livres/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -28,6 +28,7 @@ prix**, puis analysées avec pandas.
 | Encodage (`Â£51.77`) | Forçage UTF-8 et extraction robuste des nombres |
 | Collectes répétées | Upsert SQLite par UPC + table d'historique prix / stock |
 | Tests sans dépendre du site | Parseurs purs testés sur des pages HTML enregistrées |
+| Données à jour sans serveur | Collecte hebdomadaire automatisée avec GitHub Actions |
 
 ## Structure
 
@@ -61,7 +62,15 @@ python -m scraper_livres.analyse
 
 Options utiles : `--max-pages`, `--workers`, `--delai` (secondes entre deux requêtes).
 
-Publier le catalogue sur Hugging Face (le dashboard en ligne le lit automatiquement) :
+### Collecte automatique (GitHub Actions)
+
+Le workflow `.github/workflows/collecte.yml` lance le scraper chaque lundi sur les
+serveurs de GitHub et enregistre le résultat dans `data/`. On peut aussi le lancer à
+la main : onglet **Actions** → **Collecte du catalogue** → **Run workflow**. Si le
+secret `HF_TOKEN` (jeton Hugging Face en écriture) est défini dans les paramètres du
+dépôt, le catalogue est aussi publié sur Hugging Face.
+
+Publier le catalogue sur Hugging Face depuis sa machine :
 
 ```bash
 pip install huggingface_hub && hf auth login
@@ -87,7 +96,7 @@ FROM livres GROUP BY categorie HAVING n >= 10 ORDER BY note_moy DESC;
 
 ## Pistes d'amélioration
 
-- Planifier une collecte quotidienne (cron ou GitHub Actions) pour suivre les prix.
+- Graphique d'évolution des prix à partir de `historique_prix`.
 - Version asynchrone avec `httpx` + `asyncio`.
 
 ## Éthique
